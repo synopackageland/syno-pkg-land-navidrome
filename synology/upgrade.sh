@@ -5,7 +5,8 @@ cd "$(dirname "$0")/.."
 [[ $# == 2 && $1 =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ && $2 =~ ^[1-9][0-9]{0,3}$ ]] || { echo 'Usage: bash synology/upgrade.sh vX.Y.Z BUILD' >&2; exit 2; }
 [[ -z $(git status --porcelain --untracked-files=no) ]] || { echo 'Commit tracked changes first' >&2; exit 2; }
 baseline=$(python3 -c 'import json;print(json.load(open("synology/upstream-source.json"))["fork_baseline"])')
-[[ -z $(git diff "$baseline" HEAD -- . ':(exclude)synology') ]] || { echo 'Integration changed upstream source' >&2; exit 2; }
+# The fork owns its dedicated Synology CI workflow as well as synology/.
+[[ -z $(git diff "$baseline" HEAD -- . ':(exclude)synology' ':(exclude).github/workflows/synopkgland-synology-fast-ci.yml') ]] || { echo 'Integration changed upstream source' >&2; exit 2; }
 git fetch --no-tags upstream "+refs/tags/$1:refs/synopkgland/selected-upstream"
 python3 synology/scripts/version.py "$1" "$2" --validate
 git -c user.name=synopackageland -c user.email=synopackageland@gmail.com merge --no-edit refs/synopkgland/selected-upstream
