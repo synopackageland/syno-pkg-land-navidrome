@@ -1,0 +1,86 @@
+{
+  "package": "SynoPkgNavidrome",
+  "previousVersion": "0.64.2-0022",
+  "version": "0.65.0-0001",
+  "upstream": "0.65.0",
+  "upstreamCommit": "b2debbb31c4c75cfede0c9f757c1abd03de476d4",
+  "sourceTree": "32aefee5d1e67cca5905a1ff0ce0010d62091a8d",
+  "cli": "0.54.18",
+  "sdk": "0.53.72",
+  "sdkChanged": true,
+  "uiChanged": false,
+  "templates": "0.41.5",
+  "cliTemplates": "0.44.2",
+  "goToolchain": "go1.26.10",
+  "architectures": [
+    "x86_64"
+  ],
+  "image": {
+    "source": "deluan/navidrome:0.65.0@sha256:9e53a54af883627d7c4ca54a7a11c804e4b89844544eb715656fa93badce0ce4",
+    "x86_64": "docker.io/deluan/navidrome@sha256:318fc74c90d9483804c937c1e7c3481430f5e55f737026677413dc2f9183c975"
+  },
+  "artifacts": [
+    {
+      "name": "SynoPkgNavidrome-0.65.0-0001-x86_64.spk",
+      "sha256": "eb3f2bd2b28faf91558d87241e7b6937a4dfe6e16fbe2e0ef1d13959abba9b73",
+      "size": 50383360
+    }
+  ],
+  "fix": "CLI 0.54.18 includes the named legacy shared-folder list for DSM 7.2.1 and corrects the Compose baseline report. SDK 0.53.72 improves same-origin launcher readiness and limits the recovery hint to project conflicts.",
+  "upstreamCompatibility": "The DSM bridge persists the Navidrome-generated user ID and can resume provisioning after an interrupted response",
+  "validation": {
+    "check": "passed",
+    "build": "passed",
+    "inspect": {
+      "passed": true,
+      "findings": [],
+      "dsmOk": true
+    },
+    "tests": {
+      "bridgeBuild": "passed",
+      "bridgeVet": "passed",
+      "bridgeTargeted": "4 tests passed, including both provisioning response paths",
+      "packagedBoundary": "passed",
+      "legacyWizardFields": "displayField and valueField both use name in all 9 installer locales",
+      "ctl": "not applicable"
+    },
+    "publicScan": {
+      "status": "passed",
+      "scope": [
+        "synology/",
+        "decoded SPK members"
+      ],
+      "externalDenylist": true,
+      "npmRegistry": "https://registry.npmjs.org/"
+    },
+    "nasInstalls": {
+      "status": "passed",
+      "device": "RS822+ test NAS",
+      "dedicatedShare": "An empty, unencrypted local ACL share was created and selected at its root in the native Package Center folder chooser. Only this share was used.",
+      "previousCandidate": {
+        "sha256": "2d7bd2ba980f9e98c6414b8075480f0438671b0c116b0764564b904511b7c87d",
+        "install": "Package Center installed this build in place of the absent package and preserved retained App data",
+        "start": "DSM reported running and the container used the dedicated share read-only",
+        "open": "DSM authorization completed, but the native UI was not observed before this artifact was superseded"
+      },
+      "finalCandidate": {
+        "operation": "Native DSM same-version update on the same device, retaining App data and the dedicated music share",
+        "install": "passed; native DSM installation returned success for the SHA-256-verified SPK",
+        "start": "passed; DSM reported running at 0.65.0-0001, and the installed Compose control and identity gateway both matched the final SPK by SHA-256",
+        "open": "passed; a DSM administrator opened the App through the DSM launcher, reached native /app/ with HTTP 200, and saw the Songs navigation",
+        "mount": "The running container mounted the same dedicated share root read-only at /music",
+        "observation": "An initial app-open attempt returned HTTP 503 after DSM authorization. A later attempt reached the native UI without a package or DSM setting change."
+      },
+      "retained": "The updated package, dedicated share and existing App data were left in place"
+    }
+  },
+  "approvalRetention": {
+    "status": "unknown",
+    "baselineSha256": "cdc5e02a499fc3aabc56221c99a4a20ddf145e97c1f7b3e01a04d9cf02297dc5",
+    "cliBuildReported": "unknown",
+    "reason": "CLI 0.54.18 reports no resource removals in either build or inspect against the released baseline. The decoded conf/resource and conf/privilege JSON match. Approval retention remains unknown because there is no comparable executor inventory.",
+    "cliInspectReported": "unknown",
+    "resourceChanges": []
+  },
+  "executorTag": "executor/v0.53.7"
+}

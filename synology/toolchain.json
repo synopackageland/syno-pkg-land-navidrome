@@ -1,9 +1,9 @@
 {
-  "cli": "0.53.16",
+  "cli": "0.54.18",
   "templates": "0.41.5",
-  "sdk": "0.53.25",
-  "app": "0.53.25",
+  "sdk": "0.53.72",
+  "app": "0.53.72",
   "ui": null,
-  "executorTag": "executor/v0.53.6",
+  "executorTag": "executor/v0.53.7",
   "goToolchain": "go1.26.10"
 }

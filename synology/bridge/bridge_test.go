@@ -97,47 +97,85 @@ func TestForgedPeerAndMissingIdentityFailClosed(t *testing.T) {
 }
 
 func TestProvisionBeforeForwardWithUpstreamAPI(t *testing.T) {
+	for _, name := range []string{"created", "lost response"} {
+		t.Run(name, func(t *testing.T) {
+			testProvisionBeforeForward(t, name == "lost response")
+		})
+	}
+}
+
+func testProvisionBeforeForward(t *testing.T, loseResponse bool) {
+	t.Helper()
+	const nativeID = "upstream-generated-id"
 	users := []user{{"id": "bootstrap", "userName": bootstrapName, "isAdmin": true}}
 	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Header.Get("Remote-User") != bootstrapName {
-			t.Fatal("no private bootstrap identity")
+			t.Error("no private bootstrap identity")
 		}
 		w.Header().Set("Content-Type", "application/json")
 		switch {
-		case r.Method == "GET":
+		case r.Method == "GET" && r.URL.Path == "/api/user":
 			json.NewEncoder(w).Encode(users)
-		case r.Method == "POST":
+		case r.Method == "GET" && r.URL.Path == "/api/user/"+nativeID:
+			json.NewEncoder(w).Encode(users[1])
+		case r.Method == "POST" && r.URL.Path == "/api/user":
 			var u user
 			json.NewDecoder(r.Body).Decode(&u)
-			if u["isAdmin"] != false || !strings.HasPrefix(u["password"].(string), "__NAVIDROME_AUTOGEN__") {
-				t.Fatal("first regular user unsafe")
+			username, _ := u["userName"].(string)
+			password, _ := u["password"].(string)
+			if len(users) != 1 || u["id"] != nil || u["isAdmin"] != false ||
+				!strings.HasPrefix(username, "dsm-pending-") || !strings.HasPrefix(password, "__NAVIDROME_AUTOGEN__") {
+				t.Error("unexpected staged account")
 			}
-
 			delete(u, "password")
+			u["id"] = nativeID
 			users = append(users, u)
-			json.NewEncoder(w).Encode(u)
-		case r.Method == "PUT":
+			if loseResponse {
+				w.WriteHeader(http.StatusInternalServerError)
+				return
+			}
+			json.NewEncoder(w).Encode(map[string]string{"id": nativeID})
+		case r.Method == "PUT" && r.URL.Path == "/api/user/"+nativeID:
 			var u user
 			json.NewDecoder(r.Body).Decode(&u)
 			users[1] = u
 			json.NewEncoder(w).Encode(u)
 		default:
-			t.Fatal("unexpected request")
+			t.Errorf("unexpected request %s %s", r.Method, r.URL.Path)
+			w.WriteHeader(http.StatusNotFound)
 		}
 	}))
 	defer s.Close()
-	a := newAccounts(s.URL, t.TempDir())
-	id, err := a.sync(context.Background(), 1024, "listener", false)
-	if err != nil || id == "" || users[1]["isAdmin"] != false {
-		t.Fatalf("%s %v", id, err)
+	ctx := context.Background()
+	dir := t.TempDir()
+	a := newAccounts(s.URL, dir)
+	id, err := a.sync(ctx, 1024, "listener", false)
+	if loseResponse {
+		if err == nil {
+			t.Fatal("expected an error from the interrupted create")
+		}
+		a = newAccounts(s.URL, dir)
+		if err := a.load(); err != nil {
+			t.Fatal(err)
+		}
+		id, err = a.sync(ctx, 1024, "listener", false)
 	}
-	if _, err = a.sync(context.Background(), 1024, "listener", true); err != nil || users[1]["isAdmin"] != true {
+	if err != nil || id != nativeID || users[1]["userName"] != "listener" || users[1]["isAdmin"] != false {
+		t.Fatalf("unexpected provision result: id=%q err=%v", id, err)
+	}
+
+	// Completed bindings use the original id/name JSON format on disk.
+	a = newAccounts(s.URL, dir)
+	if err := a.load(); err != nil {
 		t.Fatal(err)
 	}
-	if _, err = a.sync(context.Background(), 1024, "listener", false); err != nil || users[1]["isAdmin"] != false {
+	if _, err = a.sync(ctx, 1024, "listener", true); err != nil || users[1]["isAdmin"] != true {
 		t.Fatal(err)
 	}
-	if _, err = a.sync(context.Background(), 1025, "LISTENER", false); err == nil {
+	if _, err = a.sync(ctx, 1024, "listener", false); err != nil || users[1]["isAdmin"] != false {
+		t.Fatal(err)
+	}
+	if _, err = a.sync(ctx, 1025, "LISTENER", false); err == nil {
 		t.Fatal("case insensitive identity collision")
 	}
 }

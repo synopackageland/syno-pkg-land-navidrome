@@ -1,8 +1,8 @@
 {
-  "tag": "0.64.2",
-  "upstream_commit": "101145742f4762164202cb4858c9126258bdc463",
-  "source_tree": "e7378ee742797c303660971971796c197d9ecce5",
-  "fork_baseline": "df77c462e85dfb732b3a366693088bef2cff4bcb",
-  "source_note": "The inherited fork tip already contains the selected tag and later upstream commits. The runtime image is the selected stable tag; this integration edits no upstream files.",
-  "build": 22
+  "tag": "0.65.0",
+  "upstream_commit": "b2debbb31c4c75cfede0c9f757c1abd03de476d4",
+  "source_tree": "32aefee5d1e67cca5905a1ff0ce0010d62091a8d",
+  "fork_baseline": "5cc67ebd21ab7873d2e18cfc207915f7aa43b4ce",
+  "source_note": "Selected upstream tag merged without editing upstream files; runtime uses the official stable image.",
+  "build": 1
 }
