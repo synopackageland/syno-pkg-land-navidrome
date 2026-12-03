@@ -54,7 +54,7 @@
       "npmRegistry": "https://registry.npmjs.org/"
     },
     "nasInstalls": {
-      "status": "in-progress",
+      "status": "passed",
       "device": "RS822+ test NAS",
       "dedicatedShare": "An empty, unencrypted local ACL share was created and selected at its root in the native Package Center folder chooser. Only this share was used.",
       "previousCandidate": {
@@ -65,10 +65,13 @@
       },
       "finalCandidate": {
         "operation": "Native DSM same-version update on the same device, retaining App data and the dedicated music share",
-        "install": "DSM accepted the exact staged SPK by SHA-256 and reports upgrading",
-        "start": "pending",
-        "open": "pending"
-      }
+        "install": "passed; native DSM installation returned success for the SHA-256-verified SPK",
+        "start": "passed; DSM reported running at 0.65.0-0001, and the installed Compose control and identity gateway both matched the final SPK by SHA-256",
+        "open": "passed; a DSM administrator opened the App through the DSM launcher, reached native /app/ with HTTP 200, and saw the Songs navigation",
+        "mount": "The running container mounted the same dedicated share root read-only at /music",
+        "observation": "An initial app-open attempt returned HTTP 503 after DSM authorization. A later attempt reached the native UI without a package or DSM setting change."
+      },
+      "retained": "The updated package, dedicated share and existing App data were left in place"
     }
   },
   "approvalRetention": {
