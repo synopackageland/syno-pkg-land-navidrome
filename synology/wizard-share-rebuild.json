@@ -1,0 +1,70 @@
+{
+  "package": "SynoPkgNavidrome",
+  "previousVersion": "0.64.2-0022",
+  "version": "0.65.0-0001",
+  "upstream": "0.65.0",
+  "upstreamCommit": "b2debbb31c4c75cfede0c9f757c1abd03de476d4",
+  "sourceTree": "32aefee5d1e67cca5905a1ff0ce0010d62091a8d",
+  "cli": "0.54.17",
+  "sdk": "0.53.25",
+  "sdkChanged": false,
+  "uiChanged": false,
+  "templates": "0.41.5",
+  "cliTemplates": "0.44.2",
+  "goToolchain": "go1.26.10",
+  "architectures": [
+    "x86_64"
+  ],
+  "image": {
+    "source": "deluan/navidrome:0.65.0@sha256:9e53a54af883627d7c4ca54a7a11c804e4b89844544eb715656fa93badce0ce4",
+    "x86_64": "docker.io/deluan/navidrome@sha256:318fc74c90d9483804c937c1e7c3481430f5e55f737026677413dc2f9183c975"
+  },
+  "artifacts": [
+    {
+      "name": "SynoPkgNavidrome-0.65.0-0001-x86_64.spk",
+      "sha256": "2d7bd2ba980f9e98c6414b8075480f0438671b0c116b0764564b904511b7c87d",
+      "size": 50120704
+    }
+  ],
+  "fix": "CLI 0.54.17 supplies named values for the legacy shared-folder picker used by DSM 7.2.1",
+  "upstreamCompatibility": "The DSM bridge persists the Navidrome-generated user ID and can resume provisioning after an interrupted response",
+  "validation": {
+    "check": "passed",
+    "build": "passed",
+    "inspect": {
+      "passed": true,
+      "findings": [],
+      "dsmOk": true
+    },
+    "tests": {
+      "bridgeBuild": "passed",
+      "bridgeVet": "passed",
+      "bridgeTargeted": "4 tests passed, including both provisioning response paths",
+      "packagedBoundary": "passed",
+      "legacyWizardFields": "displayField and valueField both use name in all 9 installer locales",
+      "ctl": "not applicable"
+    },
+    "publicScan": {
+      "status": "passed",
+      "scope": [
+        "synology/",
+        "decoded SPK members"
+      ],
+      "externalDenylist": true,
+      "npmRegistry": "https://registry.npmjs.org/"
+    },
+    "nasInstalls": {
+      "status": "blocked",
+      "reason": "Read-only preflight found no installed Navidrome or suitable existing dedicated music share on the permitted test devices. The package requires selection of an existing share and grants its package account read access at share scope.",
+      "install": "not run",
+      "start": "not run",
+      "open": "not run"
+    }
+  },
+  "approvalRetention": {
+    "status": "unknown",
+    "baselineSha256": "cdc5e02a499fc3aabc56221c99a4a20ddf145e97c1f7b3e01a04d9cf02297dc5",
+    "cliBuildReported": "required",
+    "reason": "CLI 0.54.17 baseline comparison reports data-share, docker-project and web-config as removed. Decoding the baseline and candidate directly shows identical conf/resource and conf/privilege JSON. Live approval retention was not measured."
+  }
+}

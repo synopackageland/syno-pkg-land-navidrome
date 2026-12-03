@@ -110,8 +110,9 @@ acceptance. Keep device-specific evidence outside this public repository.
 
 To update: run `bash synology/upgrade.sh vX.Y.Z N` with an explicit release tag
 and build number. An upstream version change resets the build to 1; an upgrade
-within the same upstream version requires a larger build. The script refuses
-uncommitted tracked changes and changes outside `synology/`.
+within the same upstream version requires a larger build. The script requires
+a clean tracked worktree and checks upstream files against the recorded baseline.
+The Synology packaging directory and its dedicated CI workflow are fork-owned.
 
 ## Use
 
@@ -152,4 +153,5 @@ Keep accounts, profiles and device evidence outside version control.
 
 The DSM package uses the official project artwork, preserved unchanged and only resized/rasterized to the required icon sizes. See [assets/icon-source.json](assets/icon-source.json) for the source revision and original SHA-256, and [NOTICE](NOTICE) for attribution and the applicable image license. The package ID remains `SynoPkgNavidrome` for upgrade continuity.
 
-Current release checks and acceptance boundaries: [shared-folder release](shared-folder-release.json).
+See [the 0.65.0 rebuild record](wizard-share-rebuild.json) for release checks
+and device acceptance status.

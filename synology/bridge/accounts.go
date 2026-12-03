@@ -21,8 +21,9 @@ import (
 
 type user map[string]any
 type binding struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
+	ID              string `json:"id"`
+	Name            string `json:"name"`
+	PendingUsername string `json:"pendingUsername,omitempty"`
 }
 type accounts struct {
 	mu        sync.Mutex
@@ -110,6 +111,19 @@ func (a *accounts) save() error {
 	}
 	return os.Rename(f.Name(), filepath.Join(a.dir, "bridge-accounts.json"))
 }
+func (a *accounts) saveBinding(key string, next binding) error {
+	previous, known := a.bindings[key]
+	a.bindings[key] = next
+	if err := a.save(); err != nil {
+		if known {
+			a.bindings[key] = previous
+		} else {
+			delete(a.bindings, key)
+		}
+		return err
+	}
+	return nil
+}
 func (a *accounts) bootstrap(ctx context.Context) error {
 	// Only this container can reach Navidrome's loopback listener. The upstream
 	// header flow creates its first administrator before we expose any ingress.
@@ -149,28 +163,58 @@ func (a *accounts) sync(ctx context.Context, uid int, name string, admin bool) (
 			return "", errors.New("DSM identity name collision")
 		}
 	}
-	var found user
+	var found, pending user
 	for _, u := range users {
-		if known && u["id"] == bind.ID {
+		if bind.ID != "" && u["id"] == bind.ID {
 			found = u
+		}
+		if bind.PendingUsername != "" && u["userName"] == bind.PendingUsername {
+			pending = u
 		}
 		if strings.EqualFold(fmt.Sprint(u["userName"]), name) && (!known || u["id"] != bind.ID) {
 			return "", errors.New("unbound native account collision")
 		}
 	}
-	if !known {
-		bind = binding{ID: randomID(), Name: name}
-		a.bindings[key] = bind
-		if err := a.save(); err != nil {
+	if found == nil {
+		if bind.PendingUsername == "" {
+			// Reserve a private staging username before creating the account.
+			// This lets a retry recover the upstream ID if the response is lost.
+			bind = binding{Name: name, PendingUsername: "dsm-pending-" + randomID()}
+			if err := a.saveBinding(key, bind); err != nil {
+				return "", err
+			}
+		}
+		var id string
+		if pending == nil {
+			provisional := user{"userName": bind.PendingUsername, "name": name, "email": "", "isAdmin": false, "password": "__NAVIDROME_AUTOGEN__" + randomID()}
+			var created struct {
+				ID string `json:"id"`
+			}
+			if err := a.request(ctx, "POST", "/api/user", provisional, &created); err != nil {
+				return "", err
+			}
+			id = created.ID
+		} else {
+			id, _ = pending["id"].(string)
+		}
+		if id == "" {
+			return "", errors.New("upstream did not return a user ID")
+		}
+		bind = binding{ID: id, Name: name}
+		if err := a.saveBinding(key, bind); err != nil {
 			return "", err
+		}
+		found = pending
+		if found == nil {
+			if err := a.request(ctx, "GET", "/api/user/"+url.PathEscape(bind.ID), nil, &found); err != nil {
+				return "", err
+			}
 		}
 	}
-	if found == nil {
-		found = user{"id": bind.ID, "userName": name, "name": name, "email": "", "isAdmin": admin, "password": "__NAVIDROME_AUTOGEN__" + randomID()}
-		if err := a.request(ctx, "POST", "/api/user", found, nil); err != nil {
-			return "", err
-		}
-	} else if found["isAdmin"] != admin || found["userName"] != name {
+	if found["id"] != bind.ID {
+		return "", errors.New("upstream returned a different user ID")
+	}
+	if found["isAdmin"] != admin || found["userName"] != name {
 		found["isAdmin"] = admin
 		found["userName"] = name
 		if err := a.request(ctx, "PUT", "/api/user/"+url.PathEscape(bind.ID), found, nil); err != nil {
@@ -179,8 +223,7 @@ func (a *accounts) sync(ctx context.Context, uid int, name string, admin bool) (
 	}
 	if bind.Name != name {
 		bind.Name = name
-		a.bindings[key] = bind
-		if err := a.save(); err != nil {
+		if err := a.saveBinding(key, bind); err != nil {
 			return "", err
 		}
 	}
@@ -200,12 +243,21 @@ func (a *accounts) delete(ctx context.Context, uid int) error {
 		return err
 	}
 	for _, u := range users {
-		if u["id"] == b.ID {
-			if err := a.request(ctx, "DELETE", "/api/user/"+url.PathEscape(b.ID), nil, nil); err != nil {
+		if b.ID != "" && u["id"] == b.ID || b.PendingUsername != "" && u["userName"] == b.PendingUsername {
+			id, _ := u["id"].(string)
+			if id == "" {
+				return errors.New("upstream did not return a user ID")
+			}
+			if err := a.request(ctx, "DELETE", "/api/user/"+url.PathEscape(id), nil, nil); err != nil {
 				return err
 			}
+			break
 		}
 	}
 	delete(a.bindings, key)
-	return a.save()
+	if err := a.save(); err != nil {
+		a.bindings[key] = b
+		return err
+	}
+	return nil
 }
