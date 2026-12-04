@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.65.0-0002
+
+- en: Fix the blank music shared-folder list in the install and upgrade wizards on DSM 7.2.1
+- zh-TW: 修正 DSM 7.2.1 安裝與升級精靈的音樂共用資料夾清單空白問題
+- zh-CN: 修复 DSM 7.2.1 安装和升级向导中的音乐共享文件夹列表为空的问题
+- ja: DSM 7.2.1 のインストールおよびアップグレードウィザードで音楽用の共有フォルダー一覧が空になる問題を修正
+- ko: DSM 7.2.1의 설치 및 업그레이드 마법사에서 음악 공유 폴더 목록이 비어 있는 문제 수정
+- de: Leere Liste freigegebener Musikordner im Installations- und Upgrade-Assistenten von DSM 7.2.1 korrigieren
+- fr: Corriger la liste vide des dossiers partagés de musique dans les assistants d’installation et de mise à niveau de DSM 7.2.1
+- es: Corregir la lista vacía de carpetas compartidas de música en los asistentes de instalación y actualización de DSM 7.2.1
+- it: Correggere l’elenco vuoto delle cartelle musicali condivise nelle procedure di installazione e aggiornamento di DSM 7.2.1
+
 ## 0.65.0-0001
 
 - en: Fix the blank shared-folder list in the DSM 7.2.1 install wizard and update to Navidrome 0.65.0 with Subsonic API keys, playback improvements and security fixes

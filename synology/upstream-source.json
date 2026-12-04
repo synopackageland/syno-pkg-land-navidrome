@@ -4,5 +4,5 @@
   "source_tree": "32aefee5d1e67cca5905a1ff0ce0010d62091a8d",
   "fork_baseline": "5cc67ebd21ab7873d2e18cfc207915f7aa43b4ce",
   "source_note": "Selected upstream tag merged without editing upstream files; runtime uses the official stable image.",
-  "build": 1
+  "build": 2
 }
